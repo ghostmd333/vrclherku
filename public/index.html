@@ -24,7 +24,9 @@ input,select{background:#0e0a1c;border:1px solid var(--line);padding:11px 13px;b
 .wrap{max-width:1040px;margin:0 auto;padding:20px 16px 90px}
 header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0 22px}
 .brand{font-weight:800;font-size:20px;letter-spacing:.3px;margin-right:auto;display:flex;align-items:center;gap:10px}
-.brand i{font-style:normal;background:linear-gradient(135deg,var(--a),var(--b));width:34px;height:34px;border-radius:10px;display:grid;place-items:center}
+.logo{font-weight:800;font-size:22px;letter-spacing:.5px;background:linear-gradient(90deg,#fff,#c4b5fd 50%,var(--b));-webkit-background-clip:text;background-clip:text;color:transparent;display:flex;align-items:center;gap:8px;line-height:1.1}
+.logo b{background:linear-gradient(135deg,#fde68a,#f59e0b);color:#2a1a00;-webkit-text-fill-color:#2a1a00;font-size:12px;padding:3px 8px;border-radius:7px;letter-spacing:1.5px;box-shadow:0 0 18px #f59e0b55}
+.brand i{box-shadow:0 0 24px #8b5cf688;font-style:normal;background:linear-gradient(135deg,var(--a),var(--b));width:34px;height:34px;border-radius:10px;display:grid;place-items:center}
 .brand small{display:block;font:400 11px Inter;color:var(--mut)}
 .acc{display:flex;gap:8px;align-items:center}
 .acc select{width:240px}
@@ -36,11 +38,16 @@ header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0 22
 .err{color:var(--bad);min-height:20px;font-size:13px;margin-top:10px}
 .stats{display:flex;gap:12px;margin-bottom:14px;flex-wrap:wrap}
 .stat{padding:14px 18px;flex:1;min-width:140px}
+.stat{transition:border-color .2s}.stat:hover{border-color:var(--a)}
 .stat b{font:800 26px Sora;display:block}
 .stat span{color:var(--mut);font-size:13px}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .bar input{max-width:260px}
 .sp{margin-left:auto}
+.grp{display:flex;gap:8px;flex-wrap:wrap}
+.toolbar{background:#110c20;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cp{color:#c4b5fd}
+.dangerfill{background:linear-gradient(90deg,#be123c,var(--bad));border:0;color:#fff;font-weight:600}
 table{width:100%;border-collapse:collapse}
 th,td{text-align:left;padding:13px 14px;border-bottom:1px solid var(--line)}
 th{color:var(--mut);font-weight:500;font-size:13px}
@@ -67,7 +74,7 @@ footer b{background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-
 <div id="toast" aria-live="polite"></div>
 <div class="wrap">
   <header>
-    <div class="brand"><i>👻</i><div>VIPC Ghost MD<small>Heroku Manager</small></div></div>
+    <div class="brand"><i>👻</i><div><span class="logo"><b>VIP</b>Ghost MD</span><small>Heroku Manager</small></div></div>
     <div class="acc hide" id="accBox">
       <select id="accSel" aria-label="Switch account"></select>
       <button id="addBtn">Add account</button>
@@ -93,13 +100,19 @@ footer b{background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-
       <div class="card stat"><b id="sSel">0</b><span>Selected</span></div>
       <div class="card stat"><b id="sMail" style="font-size:15px;word-break:break-all;padding-top:8px">-</b><span>Heroku account email</span></div>
     </div>
-    <div class="bar">
-      <input id="q" placeholder="Search apps">
+    <div class="toolbar">
+      <input id="q" placeholder="Search apps" style="max-width:240px">
       <button id="refresh">Refresh</button>
       <span class="sp"></span>
-      <button class="warn" id="rsSel" disabled>Restart selected</button>
-      <button class="warn" id="rsAll">Restart all</button>
-      <button class="danger" id="delSel" disabled>Delete selected</button>
+      <div class="grp">
+        <button class="cp" id="cpSel" disabled>Copy links</button>
+        <button class="warn" id="rsSel" disabled>Restart selected</button>
+        <button class="danger" id="delSel" disabled>Delete selected</button>
+      </div>
+      <div class="grp">
+        <button class="warn" id="rsAll">Restart all</button>
+        <button class="dangerfill" id="delAll">Delete all</button>
+      </div>
     </div>
     <div class="card scroll">
       <table>
@@ -176,7 +189,8 @@ function render() {
   const f = $('q').value.toLowerCase();
   const list = apps.filter(a => a.name.toLowerCase().includes(f));
   $('sApps').textContent = apps.length; $('sSel').textContent = picked.size;
-  $('rsSel').disabled = $('delSel').disabled = !picked.size;
+  $('rsSel').disabled = $('delSel').disabled = $('cpSel').disabled = !picked.size;
+  $('delAll').disabled = $('rsAll').disabled = !apps.length;
   $('empty').classList.toggle('hide', list.length > 0);
   $('empty').textContent = apps.length ? 'No app matches your search.' : 'This account has no apps yet.';
   $('all').checked = list.length > 0 && list.every(a => picked.has(a.id));
@@ -187,7 +201,7 @@ function render() {
       <td class="hc tag">${esc(a.region?.name || '-')}</td>
       <td class="hc tag">${esc(a.stack?.name || '-')}</td>
       <td class="hc tag">${new Date(a.updated_at).toLocaleDateString()}</td>
-      <td><div class="acts"><button class="warn" data-rs="${a.id}">Restart</button><button class="danger" data-del="${a.id}">Delete</button></div></td>
+      <td><div class="acts"><button class="cp" data-cp="${a.id}">Copy link</button><button class="warn" data-rs="${a.id}">Restart</button><button class="danger" data-del="${a.id}">Delete</button></div></td>
     </tr>`).join('');
 }
 
@@ -211,6 +225,22 @@ function remove(ids) {
   if (confirm(`Delete ${t} permanently? This cannot be undone.`)) bulk(ids, 'del');
 }
 
+async function copy(text, msg) {
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) {
+    const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select();
+    try { document.execCommand('copy'); } catch (_) {} t.remove();
+  }
+  toast(msg);
+}
+const link = a => a.web_url.replace(/\/$/, '');
+function removeAll() {
+  if (!apps.length) return;
+  const t = prompt(`This permanently deletes all ${apps.length} apps on ${cur().email}.\nType DELETE to confirm.`);
+  if (t === 'DELETE') bulk(apps.map(a => a.id), 'del');
+  else if (t !== null) toast('Not deleted. You must type DELETE exactly.', true);
+}
+
 $('go').onclick = login;
 $('key').onkeydown = e => { if (e.key === 'Enter') login(); };
 $('addBtn').onclick = () => showLogin(true);
@@ -231,12 +261,18 @@ $('all').onchange = e => {
 $('rows').onclick = e => {
   const t = e.target;
   if (t.dataset.id) { t.checked ? picked.add(t.dataset.id) : picked.delete(t.dataset.id); render(); }
+  if (t.dataset.cp) { const a = apps.find(x => x.id === t.dataset.cp); if (a) copy(link(a), 'Link copied'); }
   if (t.dataset.rs) restart([t.dataset.rs]);
   if (t.dataset.del) remove([t.dataset.del]);
 };
 $('rsSel').onclick = () => restart([...picked]);
 $('rsAll').onclick = () => restart(apps.map(a => a.id));
 $('delSel').onclick = () => remove([...picked]);
+$('delAll').onclick = removeAll;
+$('cpSel').onclick = () => {
+  const list = apps.filter(a => picked.has(a.id));
+  if (list.length) copy(list.map((a, i) => (i + 1) + '. ' + link(a)).join('\n'), list.length + ' link' + (list.length > 1 ? 's' : '') + ' copied');
+};
 
 if (accounts.length) { if (!accounts[active]) active = 0; openDash(); } else showLogin(false);
 </script>
