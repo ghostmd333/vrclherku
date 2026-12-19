@@ -2,8 +2,6 @@
   "name": "vipc-ghost-md",
   "version": "1.0.0",
   "description": "VIPC Ghost MD - Heroku Manager. Powered by Mafia Adeel",
-  "main": "server.js",
-  "scripts": { "start": "node server.js" },
-  "engines": { "node": ">=18" },
-  "dependencies": { "express": "^4.19.2" }
+  "scripts": { "start": "node heroku-server.js" },
+  "engines": { "node": "20.x" }
 }
