@@ -1,5 +1,5 @@
 {
-  "name": "VIPC Ghost MD",
+  "name": "VIP Ghost MD",
   "description": "Heroku apps manager - multi account, bulk restart & delete. Powered by Mafia Adeel",
   "keywords": ["heroku", "dashboard", "manager"],
   "stack": "heroku-22"

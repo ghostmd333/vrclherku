@@ -1,6 +1,6 @@
 {
   "name": "vipc-ghost-md",
   "version": "1.0.0",
-  "description": "VIPC Ghost MD - Heroku Manager. Powered by Mafia Adeel",
+  "description": "VIP Ghost MD - Heroku Manager. Powered by Mafia Adeel",
   "scripts": { "start": "node heroku-server.js" }
 }

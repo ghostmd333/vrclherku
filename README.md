@@ -1,4 +1,4 @@
-# VIPC Ghost MD — Heroku Manager
+# VIP Ghost MD — Heroku Manager
 Powered by Mafia Adeel
 
 Multi-account Heroku dashboard: login with API key, switch accounts, restart / delete apps (single, selected, all).
