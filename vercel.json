@@ -1,0 +1,4 @@
+{
+  "outputDirectory": "public",
+  "functions": { "api/heroku.js": { "maxDuration": 30 } }
+}
